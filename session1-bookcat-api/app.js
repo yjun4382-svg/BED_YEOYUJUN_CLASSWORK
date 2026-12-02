@@ -190,21 +190,25 @@ app.delete('/authors/:id', async (req, res) => {
 
 // Books routes
 app.get('/books', async (req, res) => {
+  const { title } = req.query;
   let connection;
   try {
     connection = await sql.connect(dbConfig);
-    const result = await connection.request().query(
-      'SELECT ISBN, Title, YearPublish, PublisherID, BookCat FROM Book'
-    );
+    const request = connection.request();
+    let query = 'SELECT ISBN, Title, YearPublish, PublisherID, BookCat FROM Book';
+    if (title) {
+      query += " WHERE Title LIKE '%' + @title + '%'";
+      request.input('title', sql.VarChar(200), title);
+    }
+    const result = await request.query(query);
     res.status(200).json(result.recordset);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Database error' });
+    res.status(500).json({ error: 'Server error' });
   } finally {
-    await closeConnection(connection);
+    if (connection) await connection.close();
   }
 });
-
 app.get('/books/:isbn', async (req, res) => {
   let connection;
   try {
