@@ -1,4 +1,3 @@
-// models/bookCopyModel.js
 const sql = require('mssql');
 const dbConfig = require('../dbConfig');
 
@@ -20,8 +19,8 @@ async function checkAvailable(isbn, copyNo) {
       .input('isbn', sql.Char(10), isbn)
       .input('copyNo', sql.TinyInt, copyNo)
       .query('SELECT Status FROM BookCopy WHERE ISBN = @isbn AND CopyNo = @copyNo');
-
-    if (result.recordset.length === 0) return null;
+    if (result.recordset.length === 0) 
+        return null;
     return result.recordset[0].Status === 'D';
   } finally {
     await closeConnection(connection);
