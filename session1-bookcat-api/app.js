@@ -33,6 +33,8 @@ app.post('/authors', authorController.createAuthor);
 app.put('/authors/:id', authorController.updateAuthor);
 app.delete('/authors/:id', authorController.deleteAuthor);
 
+app.post('/books/:isbn/copies', bookCopyController.createCopy);
+
 app.listen(3000, () => {
   console.log('Listening on port 3000');
 });
